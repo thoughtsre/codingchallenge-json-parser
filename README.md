@@ -1,8 +1,11 @@
-## sbt project compiled with Scala 3
+# Coding Challenge - JSON Parser
 
-### Usage
+## Task
+- Code a JSON Parser according to [this](https://codingchallenges.fyi/challenges/challenge-json-parser/).
 
-This is a normal sbt project. You can compile code with `sbt compile`, run it with `sbt run`, and `sbt console` will start a Scala 3 REPL.
+## To run
+To see that it the JSON parser passes all test cases, run `sbt test`.
 
-For more information on the sbt-dotty plugin, see the
-[scala3-example-project](https://github.com/scala/scala3-example-project/blob/main/README.md).
+## Notes
+- Removed test case `fail18.json`
+  - This is because the failure reason is that the list is too nested but JSON does not define the maximum nesting depth

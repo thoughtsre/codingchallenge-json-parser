@@ -1,6 +1,7 @@
 package lib
 
 import scala.util.parsing.combinator.*
+import scala.util.matching.Regex
 
 sealed trait Json
 
@@ -26,14 +27,38 @@ import scala.collection.immutable.List
 
 object JsonParser extends JavaTokenParsers {
     
+    val maxArrayNesting: Int = 20
+    
     def rawStr: Parser[Json] = (jObj
         | jArr
         | "true" ^^ { _ => JsonBoolean(true) }
         | "false" ^^ (_ => JsonBoolean(false))
         | "null" ^^ { _ => JsonNull(null) }
-        | stringLiteral ^^ JsonString
-        | floatingPointNumber ^^ { s => if ("^[1-9]".r.matches(s)) JsonNumber(BigDecimal(s)) else throw new NotAJSONException }
+        | stringLiteral ^^ { s => stringsNoIllegalEscape(s) }
+        | floatingPointNumber ^^ { s => numbersNoLeadingZeros(s) }
         )
+    
+    def numbersNoLeadingZeros(s: String) = {
+        
+        s.matches("""^0\d+.*""") match {
+            case true => {
+                println(s"Leading zeros found! $s")
+                throw new NotAJSONException
+            }
+            case false => JsonNumber(BigDecimal(s))
+        }
+    }
+    
+    def stringsNoIllegalEscape(s: String) = {
+        
+        s.matches("\"(\\w*\\W*)*(\\\\(?!([bnfrt\"]|u\\w{4}|\\\\)))(\\w*)*\"$") match {
+            case true => {
+                println(s"Illegal string escape. $s")
+                throw new NotAJSONException
+            }
+            case false => JsonString(s)
+        }
+    }
     
     def jObj: Parser[JsonObject] = "{" ~>! repsep(jItem, ",") <~! "}" ^^ JsonObject
     
@@ -46,6 +71,7 @@ object JsonParser extends JavaTokenParsers {
     def apply(in: String): Json = {
         parseAll(rawStr, in) match {
             case Success(result, _) => result match {
+
                 case JsonObject(_) => result
                 case JsonArray(_) => result
                 case _ => {
@@ -55,7 +81,7 @@ object JsonParser extends JavaTokenParsers {
                 }
             }
             case NoSuccess(msg, next) => {
-//                scala.sys.error(msg + ". " + next.pos + ". " + next.source + ". " + next.first + "-->" + next.rest.first)
+                scala.sys.error(msg + ". " + next.pos + ". " + next.source + ". " + next.first + "-->" + next.rest.first)
                 throw new NotAJSONException
             }
         }

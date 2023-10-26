@@ -15,11 +15,18 @@ class JsonSuite extends AnyFunSuite {
             .filter(_.isFile)
             .filter(_.getName.endsWith("json"))
             .toList
+            .sorted
             )
         
-        def tryParseJson(f: File): Tuple3[String, Boolean, String] = {
+        val nTests: Int = allFiles.length
+        
+        println(s"$nTests files to test.")
+        
+        def tryParseJson(f: File): (String, Boolean, String) = {
             val isFail = f.getName.startsWith("fail")
             val str = helper.loadJson(f.toString)
+            
+            println(s"Parsing ${f.getName}")
             
             if (isFail) {
                 println(s"${f.toString} should fail")

@@ -5,7 +5,7 @@ import scala.io.Source
 object helper {
     
     def loadJson(filename: String): String = {
-        val jsonLines = Source.fromFile(filename).getLines.toList.mkString.trim
+        val jsonLines = Source.fromFile(filename).getLines.toList.mkString("\n").trim
         
         try {
             assert(jsonLines.length > 0)
